@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="HRT Crack Detection Vehicle banner">
+  <rect width="1280" height="640" fill="#0E7490"/>
+  <g opacity=".14" fill="none" stroke="#F8FAFC" stroke-width="3">
+    <path d="M0 160h1280M0 320h1280M0 480h1280M320 0v640M640 0v640M960 0v640"/>
+  </g>
+  <g transform="translate(160 192) scale(2)">
+    <rect width="128" height="128" rx="28" fill="#F8FAFC"/>
+    <g fill="none" stroke="#0E7490" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M38 38V30a2 2 0 0 1 2-2h8M90 28h8a2 2 0 0 1 2 2v8M100 90v8a2 2 0 0 1-2 2h-8M48 100h-8a2 2 0 0 1-2-2v-8" stroke-width="6"/>
+      <path d="M70 36 58 56l14 8-10 18 8 10"/>
+      <path d="M58 56 46 60M72 64l12 4" stroke-width="4.5"/>
+    </g>
+  </g>
+  <g fill="#F8FAFC" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="470" y="300" font-size="84" font-weight="700">HRT Crack Detection</text>
+    <text x="474" y="372" font-size="38" opacity=".9">Surface-crack classification for an inspection vehicle</text>
+    <text x="474" y="440" font-size="28" opacity=".75">PyTorch · MobileNetV3 · Grad-CAM · Gradio</text>
+  </g>
+</svg>
