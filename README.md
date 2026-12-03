@@ -11,20 +11,50 @@ pinned: false
 
 <div align="center">
 
-<img src="assets/banner.svg" width="100%" alt="HRT Crack Detection Vehicle: crack / no-crack classifier with Grad-CAM, 99.92% test accuracy on 6,000 held-out images (single-source dataset)">
+<table>
+<tr>
+<td width="170" align="center"><img src="assets/mascot.svg" width="140" alt="Cartoon rover robot with a magnifying glass inspecting a cracked brick wall."></td>
+<td>
+<h1>HRT Crack Detection Vehicle</h1>
+<b>Upload a surface photo, get crack or no-crack plus a Grad-CAM heatmap.</b><br>
+<b>The vision module of an inspection-vehicle project.</b>
+</td>
+</tr>
+</table>
 
-# HRT Crack Detection Vehicle
+<p align="center">
+<a href="#quickstart"><img src="https://img.shields.io/badge/QUICK_START-RUN_IT-22C55E?style=for-the-badge&labelColor=0D1117" alt="QUICK START: RUN IT"></a>
+<a href="#results"><img src="https://img.shields.io/badge/TEST_ACCURACY-99.92%25-0E7490?style=for-the-badge&labelColor=0D1117" alt="TEST ACCURACY: 99.92%"></a>
+<img src="https://img.shields.io/badge/PYTHON-3.10%2B-3776AB?style=for-the-badge&labelColor=0D1117" alt="PYTHON: 3.10+">
+<a href="#dataset-credit"><img src="https://img.shields.io/badge/DATASET-CC_BY_4.0-F59E0B?style=for-the-badge&labelColor=0D1117" alt="DATASET: CC BY 4.0"></a>
+<img src="https://img.shields.io/badge/STACK-PYTORCH_%2B_GRADIO-EE4C2C?style=for-the-badge&labelColor=0D1117" alt="STACK: PYTORCH + GRADIO">
+</p>
+<p align="center">
+<img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=flat&logo=pytorch&logoColor=white" alt="PyTorch">
+<img src="https://img.shields.io/badge/MobileNetV3-0E7490?style=flat" alt="MobileNetV3">
+<img src="https://img.shields.io/badge/Grad--CAM-6D28D9?style=flat" alt="Grad-CAM">
+<img src="https://img.shields.io/badge/Gradio-F97316?style=flat&logo=gradio&logoColor=white" alt="Gradio">
+<img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=flat&logo=streamlit&logoColor=white" alt="Streamlit">
+<img src="https://img.shields.io/badge/pytest-0A9EDC?style=flat&logo=pytest&logoColor=white" alt="pytest">
+</p>
+<!-- LIVE_DEMO -->
 
-**Upload a surface photo, get crack / no-crack with a Grad-CAM heatmap. The vision module of an inspection-vehicle project.**
+<img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&color=22C55E&background=0D1117&width=600&center=true&vCenter=true&lines=python+-m+src.evaluate;python+app.py" alt="Animated terminal line typing: python -m src.evaluate ; python app.py">
 
-![Python](https://img.shields.io/badge/python-3.10%2B-0E7490)
-![PyTorch](https://img.shields.io/badge/PyTorch-CPU-0E7490)
-![Test accuracy](https://img.shields.io/badge/test%20accuracy-99.92%25-0E7490)
-![Dataset](https://img.shields.io/badge/data-CC%20BY%204.0-0E7490)
+<img src="assets/story.svg" width="100%" alt="Comic strip: a rover robot worries about hidden cracks, builds a MobileNetV3 classifier with Grad-CAM, and reaches 99.92% accuracy on 6,000 held-out test images.">
 
 [Features](#features) · [Architecture](#architecture) · [Results](#results) · [Quickstart](#quickstart) · [Roadmap](#roadmap)
 
+<img src="assets/banner.svg" width="100%" alt="HRT Crack Detection Vehicle: crack / no-crack classifier with Grad-CAM, 99.92% test accuracy on 6,000 held-out images (single-source dataset)">
+
 </div>
+
+## 📰 News
+
+- **2026-12-03**: Illustrated README: mascot, comic strip and badge grid.
+- **2026-12-03**: Crack classification pipeline, Gradio demo and measured results merged (PR #1).
+- **2025-12-03**: Repository created; first files uploaded.
+
 
 ## Status
 
