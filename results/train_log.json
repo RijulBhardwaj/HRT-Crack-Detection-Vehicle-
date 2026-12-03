@@ -1,0 +1,22 @@
+{
+ "train_images": 28000,
+ "val_images": 6000,
+ "epochs": 3,
+ "log": [
+  {
+   "epoch": 1,
+   "val_acc": 0.9971666666666666,
+   "elapsed_s": 537
+  },
+  {
+   "epoch": 2,
+   "val_acc": 0.9986666666666667,
+   "elapsed_s": 833
+  },
+  {
+   "epoch": 3,
+   "val_acc": 0.9986666666666667,
+   "elapsed_s": 1105
+  }
+ ]
+}
