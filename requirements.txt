@@ -7,3 +7,5 @@ scikit-learn
 matplotlib
 requests
 pytest
+--extra-index-url https://download.pytorch.org/whl/cpu
+streamlit

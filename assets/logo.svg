@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="HRT crack detection logo">
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="t">
+  <title id="t">HRT Crack Detection logo</title>
   <rect width="128" height="128" rx="28" fill="#0E7490"/>
   <g fill="none" stroke="#F8FAFC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
     <path d="M38 38V30a2 2 0 0 1 2-2h8M90 28h8a2 2 0 0 1 2 2v8M100 90v8a2 2 0 0 1-2 2h-8M48 100h-8a2 2 0 0 1-2-2v-8" stroke-width="6"/>

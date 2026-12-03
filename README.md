@@ -11,7 +11,7 @@ pinned: false
 
 <div align="center">
 
-<img src="assets/logo.svg" alt="HRT Crack Detection logo" width="120">
+<img src="assets/banner.svg" width="100%" alt="HRT Crack Detection Vehicle: crack / no-crack classifier with Grad-CAM, 99.92% test accuracy on 6,000 held-out images (single-source dataset)">
 
 # HRT Crack Detection Vehicle
 
@@ -22,7 +22,7 @@ pinned: false
 ![Test accuracy](https://img.shields.io/badge/test%20accuracy-99.92%25-0E7490)
 ![Dataset](https://img.shields.io/badge/data-CC%20BY%204.0-0E7490)
 
-[Features](#features) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Results](#results) · [Roadmap](#roadmap)
+[Features](#features) · [Architecture](#architecture) · [Results](#results) · [Quickstart](#quickstart) · [Roadmap](#roadmap)
 
 </div>
 
@@ -39,7 +39,7 @@ pinned: false
 - Transfer learning from an ImageNet-pretrained MobileNetV3-Small (6 MB weights, committed), trained on CPU in about 18 minutes.
 - Stratified 70/15/15 train/val/test split with a fixed seed; the test split is only used by `src.evaluate`.
 - Grad-CAM heatmap showing where the model looks.
-- Gradio app, ready for Hugging Face Spaces (YAML header above).
+- Gradio app (and a thin Streamlit wrapper for free hosting, see [Hosting](#hosting)).
 - Dataset download script with SHA-256 check. The dataset is not committed.
 
 ## Architecture
@@ -54,26 +54,11 @@ flowchart LR
     D -->|app.py| G[Gradio demo]
 ```
 
-## Quickstart
-
-Commands below are the ones used to produce the results (Windows, Python 3.12, CPU).
-
-```bash
-python -m venv venv && source venv/Scripts/activate      # Linux/macOS: venv/bin/activate
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
-
-python -m src.data                 # download (230 MB), verify SHA-256, extract, split
-python -m src.train --epochs 3     # about 18 min on a 20-thread CPU
-python -m src.evaluate             # writes results/metrics.json + confusion_matrix.png
-python -m src.predict some.jpg --cam heat.png
-python -m pytest -q
-python app.py                      # http://127.0.0.1:7860
-```
-
-Extraction of the `.rar` uses `tar` (bsdtar), then `7z` or `unrar` as fallbacks.
-
 ## Results
+
+<img src="assets/demo.png" width="100%" alt="Gradio demo: a test-split crack image predicted as crack with a Grad-CAM heatmap on the crack, and a test-split non-crack image predicted as no crack">
+
+*The Gradio app run locally on one crack and one non-crack image from the held-out test split.*
 
 Held-out test split: **6,000 images** (3,000 per class), never used for training or model selection. Training used all 28,000 training images for 3 epochs (1,105 s on CPU); the checkpoint was chosen on the 6,000-image validation split.
 
@@ -94,6 +79,25 @@ Confusion matrix (rows = true, columns = predicted):
 Raw numbers: [`results/metrics.json`](results/metrics.json), [`results/train_log.json`](results/train_log.json), [`results/confusion_matrix.png`](results/confusion_matrix.png). Example heatmap: [`results/gradcam_example.png`](results/gradcam_example.png).
 
 **Read these numbers with care.** The 40,000 images are 227x227 crops cut from only 458 high-resolution photos of METU campus buildings, and the split is random per image, so neighbouring crops of the same wall can land in both train and test. The score is therefore optimistic for new buildings, cameras and materials. A split grouped by source photo is not possible with the public file names. This is concrete only; it has not been validated on steel, asphalt or infrared images.
+
+## Quickstart
+
+Commands below are the ones used to produce the results (Windows, Python 3.12, CPU).
+
+```bash
+python -m venv venv && source venv/Scripts/activate      # Linux/macOS: venv/bin/activate
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+
+python -m src.data                 # download (230 MB), verify SHA-256, extract, split
+python -m src.train --epochs 3     # about 18 min on a 20-thread CPU
+python -m src.evaluate             # writes results/metrics.json + confusion_matrix.png
+python -m src.predict some.jpg --cam heat.png
+python -m pytest -q
+python app.py                      # http://127.0.0.1:7860
+```
+
+Extraction of the `.rar` uses `tar` (bsdtar), then `7z` or `unrar` as fallbacks.
 
 ## Dataset credit
 
@@ -116,9 +120,15 @@ Planned work, in order:
 - [ ] Grouped, cross-site evaluation of the classifier.
 - [ ] Hardware: heating rod, thermal camera, vehicle platform, on-board inference.
 
-## Hugging Face Spaces
+## Hosting
 
-Create a Gradio Space, push this repo (`weights/crack_mobilenetv3s.pt` is committed), done. See the note on plan requirements in the pull request.
+Not deployed anywhere yet. Options checked against the providers' own docs (2026-12-03):
+
+- **Hugging Face Spaces**: Gradio and Docker Spaces now require a paid plan to create ([Spaces overview](https://huggingface.co/docs/hub/spaces-overview)); only Static Spaces and up to 2 ZeroGPU Gradio Spaces are free. The YAML header at the top of this README is kept for anyone with a paid plan.
+- **Streamlit Community Cloud**: free, public or private GitHub repos ([docs](https://docs.streamlit.io/deploy/streamlit-community-cloud)). The [documented limits](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app) are about 2.7 GB memory and 2 CPU cores, and apps sleep after 12 hours without traffic. This app peaked at about 330 MB RSS (Windows, torch CPU, one prediction plus Grad-CAM, measured without Gradio), so it fits. Use `streamlit_app.py` as the main file. Not yet deployed or tested there.
+- **Render free web service**: 512 MB RAM, 0.1 CPU, spins down after 15 minutes idle ([docs](https://render.com/docs/free)). Torch plus the web framework is close to that RAM limit, so it is not recommended.
+
+Run the Streamlit version locally with `streamlit run streamlit_app.py`.
 
 ## Licence
 
