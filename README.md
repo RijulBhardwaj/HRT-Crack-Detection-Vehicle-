@@ -1,221 +1,135 @@
-# HRT-Crack-Detection-Vehicle
-
-Below is the same professional README but **formatted exactly as a README.md file**, using proper Markdown syntax, bold text, headings, code blocks, and lists.
-You can copy and paste this directly into **README.md**.
-
+---
+title: HRT Crack Detection
+emoji: 🔍
+colorFrom: blue
+colorTo: gray
+sdk: gradio
+sdk_version: 6.33.0
+app_file: app.py
+pinned: false
 ---
 
-# **Infrared Thermal Imaging-Based Crack Detection Using Improved Faster R-CNN**
+<div align="center">
 
-This repository provides a complete implementation of an infrared thermal imaging crack detection system based on the improved Faster R-CNN architecture described in the IEEE Access publication *Infrared Thermal Imaging-Based Crack Detection Using Deep Learning (2019)*. The system detects and classifies penetrating cracks, non-penetrating cracks, and shallow surface scratches in steel plates using thermal imaging and deep learning.
+<img src="assets/banner.svg" width="100%" alt="HRT Crack Detection Vehicle: crack / no-crack classifier with Grad-CAM, 99.92% test accuracy on 6,000 held-out images (single-source dataset)">
 
----
+# HRT Crack Detection Vehicle
 
-## **1. Overview**
+**Upload a surface photo, get crack / no-crack with a Grad-CAM heatmap. The vision module of an inspection-vehicle project.**
 
-Traditional optical inspection methods struggle to detect cracks hidden under rust, oxide layers, or surface contaminants. Infrared thermal imaging overcomes these issues by revealing temperature gradients across defects. When combined with a deep learning model optimized for small, elongated cracks, accurate and automated crack detection becomes possible.
+![Python](https://img.shields.io/badge/python-3.10%2B-0E7490)
+![PyTorch](https://img.shields.io/badge/PyTorch-CPU-0E7490)
+![Test accuracy](https://img.shields.io/badge/test%20accuracy-99.92%25-0E7490)
+![Dataset](https://img.shields.io/badge/data-CC%20BY%204.0-0E7490)
 
-This repository implements the improved Faster R-CNN system described in the referenced IEEE paper, integrating:
+[Features](#features) · [Architecture](#architecture) · [Results](#results) · [Quickstart](#quickstart) · [Roadmap](#roadmap)
 
-* **VGG-16 backbone with transfer learning**
-* **Multi-level feature fusion via FPN**
-* **25 anchor configurations optimized for cracks**
-* **Custom training and inference pipelines**
-* **COCO-format dataset support and conversion utilities**
+</div>
 
----
+## Status
 
-## **2. System Workflow**
+| Part | State |
+|---|---|
+| Crack / no-crack image classifier (MobileNetV3-Small), training, evaluation, Grad-CAM, Gradio demo | **Built and measured** (results below) |
+| Infrared thermal Faster R-CNN detector (`HRT Crack Detection/`) | **Skeleton only**: the files exist but are empty placeholders. Roadmap. |
+| Vehicle, heating rod, infrared camera, on-board inference | **Roadmap**, no hardware work in this repo yet |
 
-1. A rolling electric heating rod thermally excites the steel surface from one direction.
-2. An infrared camera captures thermal images representing surface temperature distribution.
-3. Cracks interrupt heat conduction and produce temperature gradients.
-4. Images are preprocessed and labeled.
-5. An improved Faster R-CNN model detects cracks and classifies crack types.
+## Features
 
----
+- Transfer learning from an ImageNet-pretrained MobileNetV3-Small (6 MB weights, committed), trained on CPU in about 18 minutes.
+- Stratified 70/15/15 train/val/test split with a fixed seed; the test split is only used by `src.evaluate`.
+- Grad-CAM heatmap showing where the model looks.
+- Gradio app (and a thin Streamlit wrapper for free hosting, see [Hosting](#hosting)).
+- Dataset download script with SHA-256 check. The dataset is not committed.
 
-## **3. Key Features**
+## Architecture
 
-* **Multi-level feature fusion** (stage 1, stage 3, stage 5 of VGG-16)
-* **FPN-based architecture** to preserve small-object features
-* **Custom anchor generator** (5 scales × 5 aspect ratios)
-* **Transfer learning** using ImageNet-pretrained weights
-* **Dataset utilities** including LabelImg XML → COCO JSON converter
-* **End-to-end training and inference scripts**
-* **Production-grade project structure**
-
----
-
-## **4. Project Structure**
-
-```text
-HRT-Crack-Detection/
-├─ src/
-│  └─ hrt_crack_detection/
-│     ├─ __init__.py
-│     ├─ model.py
-│     ├─ datasets.py
-│     ├─ train.py
-│     └─ infer.py
-├─ tools/
-│  └─ labelimg_to_coco.py
-├─ data/
-│  ├─ images/
-│  └─ annotations/
-├─ checkpoints/
-├─ requirements.txt
-├─ setup.py
-└─ README.md
+```mermaid
+flowchart LR
+    A[Mendeley dataset\n40,000 images] -->|src.data| B[Stratified split\n28k / 6k / 6k]
+    B -->|src.train| C[MobileNetV3-Small\nfine-tuned on CPU]
+    C --> D[weights/*.pt]
+    D -->|src.evaluate| E[results/\nmetrics + confusion matrix]
+    D -->|src.predict| F[label + Grad-CAM]
+    D -->|app.py| G[Gradio demo]
 ```
 
----
+## Results
 
-## **5. Installation**
+<img src="assets/demo.png" width="100%" alt="Gradio demo: a test-split crack image predicted as crack with a Grad-CAM heatmap on the crack, and a test-split non-crack image predicted as no crack">
 
-Install dependencies:
+*The Gradio app run locally on one crack and one non-crack image from the held-out test split.*
+
+Held-out test split: **6,000 images** (3,000 per class), never used for training or model selection. Training used all 28,000 training images for 3 epochs (1,105 s on CPU); the checkpoint was chosen on the 6,000-image validation split.
+
+| Metric (positive class = crack) | Value |
+|---|---|
+| Accuracy | 99.92% |
+| Precision | 99.93% |
+| Recall | 99.90% |
+| F1 | 99.92% |
+
+Confusion matrix (rows = true, columns = predicted):
+
+| | pred no crack | pred crack |
+|---|---|---|
+| **true no crack** | 2998 | 2 |
+| **true crack** | 3 | 2997 |
+
+Raw numbers: [`results/metrics.json`](results/metrics.json), [`results/train_log.json`](results/train_log.json), [`results/confusion_matrix.png`](results/confusion_matrix.png). Example heatmap: [`results/gradcam_example.png`](results/gradcam_example.png).
+
+**Read these numbers with care.** The 40,000 images are 227x227 crops cut from only 458 high-resolution photos of METU campus buildings, and the split is random per image, so neighbouring crops of the same wall can land in both train and test. The score is therefore optimistic for new buildings, cameras and materials. A split grouped by source photo is not possible with the public file names. This is concrete only; it has not been validated on steel, asphalt or infrared images.
+
+## Quickstart
+
+Commands below are the ones used to produce the results (Windows, Python 3.12, CPU).
 
 ```bash
+python -m venv venv && source venv/Scripts/activate      # Linux/macOS: venv/bin/activate
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
+
+python -m src.data                 # download (230 MB), verify SHA-256, extract, split
+python -m src.train --epochs 3     # about 18 min on a 20-thread CPU
+python -m src.evaluate             # writes results/metrics.json + confusion_matrix.png
+python -m src.predict some.jpg --cam heat.png
+python -m pytest -q
+python app.py                      # http://127.0.0.1:7860
 ```
 
-Install package in editable mode:
+Extraction of the `.rar` uses `tar` (bsdtar), then `7z` or `unrar` as fallbacks.
 
-```bash
-pip install -e .
-```
+## Dataset credit
 
-CUDA support is recommended for training.
+Concrete Crack Images for Classification, Çağlar Fırat Özgenel, Mendeley Data, V2, 2019, [doi:10.17632/5y9wdsg2zt.2](https://doi.org/10.17632/5y9wdsg2zt.2), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Not redistributed here; `src/data.py` downloads it from Mendeley Data. Changes made: resized to 224x224 and split into train/val/test.
 
----
+Please also cite: Özgenel, Ç.F., Gönenç Sorguç, A., "Performance Comparison of Pretrained Convolutional Neural Networks on Crack Detection in Buildings", ISARC 2018, Berlin; and Zhang et al., "Road Crack Detection Using Deep Convolutional Neural Network", ICIP 2016.
 
-## **6. Dataset Preparation**
+## Roadmap
 
-### **6.1 Image Format**
+The long-term idea (HRT) is a vehicle that finds hidden cracks in steel plates with infrared thermal imaging:
 
-* Images must be infrared thermal images.
-* Grayscale images are automatically converted to RGB for compatibility with VGG-16.
+1. A rolling electric heating rod excites the steel surface from one direction.
+2. An infrared camera records the temperature distribution; cracks interrupt heat conduction and show as gradients.
+3. A detector classifies penetrating cracks, non-penetrating cracks and shallow scratches.
 
-### **6.2 Annotation Classes**
+Planned work, in order:
 
-COCO-format categories:
+- [ ] Infrared Faster R-CNN detector following Yang et al., *IEEE Access* 7, 182060-182077, 2019 (doi:10.1109/ACCESS.2019.2958264): VGG-16 backbone with FPN, 25 anchors (scales 2, 4, 6, 8, 10 x ratios 0.25, 0.5, 1, 2, 4), LabelImg-to-COCO tooling. The paper reports 95.54% detection accuracy and 92.41% mAP; **that is the paper's claim, not a result of this repo**. The empty placeholder files live in [`HRT Crack Detection/`](HRT%20Crack%20Detection/).
+- [ ] Collect or obtain a thermal dataset (none is included).
+- [ ] Grouped, cross-site evaluation of the classifier.
+- [ ] Hardware: heating rod, thermal camera, vehicle platform, on-board inference.
 
-| **ID** | **Label**             |
-| ------ | --------------------- |
-| 1      | Penetrating crack     |
-| 2      | Non-penetrating crack |
-| 3      | Scratch               |
+## Hosting
 
-### **6.3 Convert LabelImg XML to COCO JSON**
+Not deployed anywhere yet. Options checked against the providers' own docs (2026-12-03):
 
-```bash
-python tools/labelimg_to_coco.py \
-  --xml_dir data/xml_labels \
-  --images_dir data/images \
-  --output data/annotations/train.json
-```
+- **Hugging Face Spaces**: Gradio and Docker Spaces now require a paid plan to create ([Spaces overview](https://huggingface.co/docs/hub/spaces-overview)); only Static Spaces and up to 2 ZeroGPU Gradio Spaces are free. The YAML header at the top of this README is kept for anyone with a paid plan.
+- **Streamlit Community Cloud**: free, public or private GitHub repos ([docs](https://docs.streamlit.io/deploy/streamlit-community-cloud)). The [documented limits](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app) are about 2.7 GB memory and 2 CPU cores, and apps sleep after 12 hours without traffic. This app peaked at about 330 MB RSS (Windows, torch CPU, one prediction plus Grad-CAM, measured without Gradio), so it fits. Use `streamlit_app.py` as the main file. Not yet deployed or tested there.
+- **Render free web service**: 512 MB RAM, 0.1 CPU, spins down after 15 minutes idle ([docs](https://render.com/docs/free)). Torch plus the web framework is close to that RAM limit, so it is not recommended.
 
----
+Run the Streamlit version locally with `streamlit run streamlit_app.py`.
 
-## **7. Training**
+## Licence
 
-Run the training pipeline:
-
-```bash
-python -m hrt_crack_detection.train \
-  --images_dir data/images \
-  --annotations data/annotations/train.json \
-  --epochs 50 \
-  --batch_size 1
-```
-
-Training details:
-
-* **Batch size:** 1
-* **Learning rate:** 0.0001
-* **Weight decay:** 0.0005
-* **Optimizer:** SGD with momentum 0.9
-
-Checkpoints are saved automatically in the `checkpoints/` directory.
-
----
-
-## **8. Inference**
-
-Run inference on a single image:
-
-```bash
-python -m hrt_crack_detection.infer \
-  --checkpoint checkpoints/model_epoch_050.pth \
-  --image data/images/test_image.png \
-  --output prediction.png
-```
-
-The output image contains bounding boxes and crack type predictions.
-
----
-
-## **9. Model Architecture Summary**
-
-### **9.1 Backbone**
-
-* VGG-16 convolutional layers used as feature extractor
-* Stage-1, stage-3, and stage-5 features fused using a Feature Pyramid Network
-
-### **9.2 Region Proposal Network Improvements**
-
-* 25 anchors per location
-* Anchor scales: 2, 4, 6, 8, 10
-* Aspect ratios: 0.25, 0.5, 1, 2, 4
-* Enhanced detection of elongated and thin cracks
-
-### **9.3 Detection Head**
-
-* Standard Faster R-CNN classification and bounding box regression branches
-* Improved detection of small-scale defect patterns
-
----
-
-## **10. Experimental Performance**
-
-As reported in the original study:
-
-* **Detection accuracy:** 95.54 percent
-* **Mean Average Precision (mAP):** 92.41 percent
-* **Significant improvement over:**
-
-  * Sobel
-  * Canny
-  * HOG-SVM
-  * YOLOv3
-  * Baseline Faster R-CNN
-
-Actual performance may vary depending on:
-
-* Image noise
-* Surface emissivity variations
-* Annotation quality
-* Heating uniformity
-
----
-
-## **11. Citation**
-
-If using this work in research, cite the original publication:
-
-```
-Jun Yang, Wei Wang, Guang Lin, Qing Li, Yeqing Sun, and Yixuan Sun,
-"Infrared Thermal Imaging-Based Crack Detection Using Deep Learning,"
-IEEE Access, vol. 7, pp. 182060–182077, 2019.
-doi: 10.1109/ACCESS.2019.2958264
-```
-
----
-
-## **12. License**
-
-This repository is intended for academic and research purposes. Users are responsible for ensuring compliance with IEEE content and licensing regulations.
-
----
-
-
+No licence file has been chosen yet. The dataset is CC BY 4.0 (above).

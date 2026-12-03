@@ -1,0 +1,11 @@
+torch>=2.2
+torchvision>=0.17
+gradio>=4.0
+pillow
+numpy
+scikit-learn
+matplotlib
+requests
+pytest
+--extra-index-url https://download.pytorch.org/whl/cpu
+streamlit
