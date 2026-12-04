@@ -11,7 +11,7 @@ from src.exif import make_exif, read_exif
 from src.inspection import expand_uploads, inspect_all, to_csv
 from src.model import CLASSES, SIZE, eval_tf, load
 from src.predict import cam_to_size, crack_probability, gradcam, gradcam_map, predict, predict_batch
-from src.severity import coverage, severity
+from src.severity import coverage, grid_extent, severity
 from src.tiles import draw_grid, scan, tile_boxes
 
 
@@ -58,11 +58,18 @@ def test_gradcam_focuses_on_crack(model):
 
 def test_severity_logic():
     assert severity(0.3, 0.9, 0.5) == "none"
-    assert severity(0.5, 0.0) == "low"
-    assert severity(0.9, 0.4) == "medium"
-    assert severity(1.0, 0.6) == "high"
+    assert severity(0.9, 1 / 9) == "low" and severity(0.9, 2 / 9) == "low"
+    assert severity(0.9, 3 / 9) == "medium" and severity(0.9, 4 / 9) == "medium"
+    assert severity(0.9, 5 / 9) == "high" and severity(0.9, 1.0) == "high"
     assert severity(0.9, 0.9, threshold=0.95) == "none"
     assert coverage(np.array([[1.0, 0.2], [0.6, 0.0]])) == 0.5
+
+
+def test_bundled_samples_get_sensible_tiers(model):
+    crack, clean = (samples.open_sample(n) for n in samples.SINGLES)
+    assert grid_extent(crack, model) == pytest.approx(4 / 9)
+    assert severity(crack_probability(crack, model), grid_extent(crack, model)) == "medium"
+    assert severity(crack_probability(clean, model), grid_extent(clean, model)) == "none"
 
 
 def test_exif_roundtrip_and_missing():

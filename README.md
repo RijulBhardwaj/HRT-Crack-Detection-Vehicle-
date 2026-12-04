@@ -24,7 +24,7 @@ Screenshots of the running app (Playwright, CPU). No hosted instance exists yet.
 
 | Mode | What it does |
 |---|---|
-| **Single image** | Crack probability, verdict at an adjustable threshold, Grad-CAM overlay, heatmap coverage, severity |
+| **Single image** | Crack probability, verdict at an adjustable threshold, Grad-CAM overlay, crack extent, severity |
 | **Batch inspection** | Many photos or one `.zip`; reads EXIF GPS/time; sortable table with thumbnails; `st.map` of geotagged cracks; CSV and printable HTML report (browser Print > Save as PDF) |
 | **Tiled scan** | Slides a window (113/227/454 px, 0-50% overlap) over a large image and marks the windows that contain cracks |
 | **About the model** | Metrics from `results/`, each labelled with what it was measured on |
@@ -35,7 +35,7 @@ Bundled samples (`samples/`): two real METU-style crops (cropped from `assets/de
 
 - Model: ImageNet-pretrained MobileNetV3-Small, last layer replaced by 2 classes (`src/model.py`). Input: RGB squashed to 224x224, ImageNet mean/std. 6.2 MB weights, CPU inference.
 - Grad-CAM on the last conv block (7x7, upsampled), normalised by its own maximum. It shows relative attention, so it highlights something even on clean surfaces; read it with the probability.
-- Severity (`src/severity.py`) is a **heuristic**: `none` below the threshold; otherwise `score = 0.5*probability + 0.5*coverage` where coverage = share of pixels with normalised Grad-CAM >= 0.5; low < 0.60 <= medium < 0.75 <= high. It is not validated against any engineering standard and does not measure crack width or length.
+- Severity (`src/severity.py`) is an **uncalibrated triage heuristic, not a measured metric**: `none` below the threshold; otherwise graded by crack extent = share of cells of a 3x3 grid (each scored by the model alone) flagged as crack: low < 25% (1-2 cells), medium 25-49% (3-4), high >= 50% (5+). Cut-points were hand-picked so the bundled crack sample (4 of 9 cells) is *medium*; not validated against any standard, and it says nothing about crack width or depth.
 - Tiled scan: each window is scored independently, which matches how the model was trained (crops of larger photos). A whole large photo squashed to 224 px loses fine cracks, so use the tiled mode for high-resolution images.
 
 Layout: `streamlit_app.py` (UI) with logic in `src/` (`model`, `predict`, `severity`, `exif`, `tiles`, `inspection`, `report`, `about`, `samples`; `data`/`train`/`evaluate` for training).
@@ -67,7 +67,7 @@ These numbers are optimistic: crops are split randomly, so neighbouring crops of
 ```bash
 pip install -r requirements.txt          # CPU-only torch via the PyTorch CPU index; Python 3.13 tested
 streamlit run streamlit_app.py
-pip install -r requirements-dev.txt && python -m pytest -q    # 16 tests incl. AppTest smoke tests
+pip install -r requirements-dev.txt && python -m pytest -q    # 17 tests incl. AppTest smoke tests
 ```
 
 **Streamlit Community Cloud**: share.streamlit.io > New app > this repo, branch `main`, main file `streamlit_app.py`. `requirements.txt` is pinned and installs CPU torch. The app peaked at about 330 MB RSS in an earlier measurement of one prediction plus Grad-CAM (Windows), well under the platform limits. Not yet deployed or tested there.

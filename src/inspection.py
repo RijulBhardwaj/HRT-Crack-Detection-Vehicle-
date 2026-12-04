@@ -7,7 +7,7 @@ from PIL import Image, ImageOps
 
 from .exif import read_exif
 from .predict import crack_probability, gradcam_map, cam_to_size, overlay
-from .severity import coverage, severity
+from .severity import coverage, grid_extent, severity
 
 IMG_EXT = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
 THUMB = 96
@@ -34,9 +34,10 @@ def inspect_one(name: str, data: bytes, model, threshold: float = 0.5) -> dict:
     prob = crack_probability(img, model)
     cam = gradcam_map(img, model)
     cov = coverage(cam)
+    ext = grid_extent(img, model, threshold)
     thumb = overlay(img, cam).resize((THUMB, THUMB)) if prob >= threshold else img.resize((THUMB, THUMB))
     return {"file": name, "crack_probability": round(prob, 4), "heatmap_coverage": round(cov, 3),
-            "severity": severity(prob, cov, threshold), "lat": ex["lat"], "lon": ex["lon"],
+            "crack_extent": round(ext, 3), "severity": severity(prob, ext, threshold), "lat": ex["lat"], "lon": ex["lon"],
             "time": ex["time"], "thumb": thumb}
 
 
@@ -47,7 +48,7 @@ def inspect_all(files, model, threshold: float = 0.5, progress=None) -> pd.DataF
         try:
             rows.append(inspect_one(n, d, model, threshold))
         except Exception as e:  # unreadable image: keep going, record it
-            rows.append({"file": n, "crack_probability": None, "heatmap_coverage": None,
+            rows.append({"file": n, "crack_probability": None, "heatmap_coverage": None, "crack_extent": None,
                          "severity": f"error: {type(e).__name__}", "lat": None, "lon": None, "time": None, "thumb": None})
         if progress:
             progress((i + 1) / len(files))

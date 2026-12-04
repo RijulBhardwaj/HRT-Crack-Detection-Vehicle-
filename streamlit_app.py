@@ -9,7 +9,7 @@ from src import about, report, samples
 from src.inspection import inspect_all
 from src.model import load
 from src.predict import crack_probability, cam_to_size, gradcam_map, overlay
-from src.severity import COVER_LEVEL, HIGH_AT, MEDIUM_AT, coverage, severity
+from src.severity import COVER_LEVEL, HIGH_AT, MEDIUM_AT, coverage, grid_extent, severity
 from src.tiles import draw_grid, scan
 
 st.set_page_config(page_title="Road Crack Inspector", page_icon="🛣️", layout="wide")
@@ -52,12 +52,13 @@ def page_single():
     prob = crack_probability(img, model)
     cam = gradcam_map(img, model)
     cov = coverage(cam)
-    sev = severity(prob, cov, thr)
+    ext = grid_extent(img, model, thr)
+    sev = severity(prob, ext, thr)
     verdict = "CRACK" if prob >= thr else "No crack"
     (st.error if prob >= thr else st.success)(f"**{verdict}**  -  crack probability {prob:.1%} (threshold {thr:.0%})")
     c1, c2, c3 = st.columns(3)
     c1.metric("Crack probability", f"{prob:.1%}")
-    c2.metric("Heatmap coverage", f"{cov:.0%}", help=f"Share of the image where Grad-CAM >= {COVER_LEVEL}")
+    c2.metric("Crack extent (3x3 grid)", f"{ext:.0%}", help="Share of the 9 grid cells the model flags as crack")
     c3.metric("Severity (heuristic)", sev)
     a, b = st.columns(2)
     a.image(img, caption=name, use_container_width=True)
@@ -84,9 +85,8 @@ def page_batch():
     cols = st.columns(4)
     for c, s in zip(cols, ["high", "medium", "low", "none"]):
         c.metric(s, int(counts.get(s, 0)))
-    st.caption(f"Severity is a heuristic, not an engineering rating: score = 0.5 x probability + 0.5 x heatmap coverage "
-               f"(share of pixels with Grad-CAM >= {COVER_LEVEL}); medium from {MEDIUM_AT}, high from {HIGH_AT}; "
-               "'none' below the threshold.")
+    st.caption(f"Severity is an uncalibrated triage heuristic, not a measured metric: 'none' below the threshold; otherwise by crack extent "
+               f"(share of a 3x3 grid's cells flagged): low < {MEDIUM_AT:.0%}, medium < {HIGH_AT:.0%}, high from {HIGH_AT:.0%}.")
     table = df.copy()
     table["thumb"] = table["thumb"].map(lambda im: _data_url(im) if im is not None else None)
     st.dataframe(table, use_container_width=True, hide_index=True, column_config={
@@ -165,9 +165,9 @@ def page_about():
     a.image(str(about.ROOT / "results" / "confusion_matrix.png"), caption="results/confusion_matrix.png (test split)")
     b.image(str(about.ROOT / "results" / "gradcam_example.png"), caption="results/gradcam_example.png")
     st.subheader("Severity heuristic")
-    st.markdown(f"None below the threshold. Otherwise `score = 0.5*probability + 0.5*coverage`, where coverage is the share of pixels with "
-                f"normalised Grad-CAM >= {COVER_LEVEL}. Low < {MEDIUM_AT} <= medium < {HIGH_AT} <= high. This is **an unvalidated heuristic**, "
-                "not a crack width/length measurement or an engineering condition rating.")
+    st.markdown(f"None below the threshold. Otherwise graded by **crack extent**: the share of cells of a 3x3 grid (each scored by the model alone) "
+                f"flagged as crack. Low < {MEDIUM_AT:.0%} <= medium < {HIGH_AT:.0%} <= high. Cut-points were hand-picked so the bundled crack sample falls in "
+                "*medium*. This is **an uncalibrated triage heuristic**, not a measured metric, crack width/length or an engineering condition rating.")
 
 
 PAGES = {"Single image": page_single, "Batch inspection": page_batch, "Tiled scan": page_tiles, "About the model": page_about}
