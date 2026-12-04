@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest==9.1.1
+# only needed for training / evaluation / dataset download (src.data, src.train, src.evaluate)
+scikit-learn==1.9.1
+requests==2.34.2
+playwright==1.65.3
