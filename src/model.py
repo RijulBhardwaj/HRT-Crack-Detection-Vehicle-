@@ -3,17 +3,19 @@
 Input contract (identical to training, see src/train.py): RGB, squashed to 224x224
 (no aspect preservation), ImageNet mean/std normalisation.
 """
-from pathlib import Path
 
 import torch
 from torch import nn
 from torchvision import models, transforms
 
+from .paths import ROOT
+
 CLASSES = ["no crack", "crack"]
 SIZE = 224
 _MEAN, _STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
-eval_tf = transforms.Compose([transforms.Resize((SIZE, SIZE)), transforms.ToTensor(), transforms.Normalize(_MEAN, _STD)])
-ROOT = Path(__file__).resolve().parent.parent
+eval_tf = transforms.Compose(
+    [transforms.Resize((SIZE, SIZE)), transforms.ToTensor(), transforms.Normalize(_MEAN, _STD)]
+)
 WEIGHTS = ROOT / "weights" / "crack_mobilenetv3s.pt"
 
 

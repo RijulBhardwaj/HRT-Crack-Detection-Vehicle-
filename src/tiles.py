@@ -1,4 +1,5 @@
 """Sliding-window scan of large images."""
+
 from PIL import Image, ImageDraw
 
 from .predict import predict_batch
@@ -28,7 +29,7 @@ def draw_grid(img: Image.Image, boxes, probs, threshold: float = 0.5) -> Image.I
     base = img.convert("RGBA")
     layer = Image.new("RGBA", base.size)
     d = ImageDraw.Draw(layer)
-    for b, p in zip(boxes, probs):
+    for b, p in zip(boxes, probs, strict=False):
         if p >= threshold:
             d.rectangle(b, fill=(255, 40, 40, int(70 + 110 * p)), outline=(255, 255, 255, 220), width=2)
         else:

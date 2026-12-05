@@ -1,5 +1,4 @@
 import io
-import zipfile
 
 import numpy as np
 import pandas as pd
@@ -21,7 +20,9 @@ def model():
 
 
 def jpeg(img, **kw):
-    b = io.BytesIO(); img.save(b, "JPEG", **kw); return b.getvalue()
+    b = io.BytesIO()
+    img.save(b, "JPEG", **kw)
+    return b.getvalue()
 
 
 def test_preprocessing_shape_and_normalisation():

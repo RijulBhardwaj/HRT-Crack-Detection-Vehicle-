@@ -1,8 +1,14 @@
 """Download (official Mendeley Data source), extract and split the dataset.
 
-    python -m src.data            # download + extract + write data/split.json
+python -m src.data            # download + extract + write data/split.json
 """
-import hashlib, json, random, shutil, subprocess, sys
+
+import hashlib
+import json
+import random
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import requests
@@ -34,7 +40,11 @@ def extract(rar: Path) -> None:
         return
     RAW.mkdir()
     # bsdtar (built into Windows 10+/macOS) reads RAR; fall back to 7z / unrar.
-    for cmd in (["tar", "-xf", str(rar), "-C", str(RAW)], ["7z", "x", f"-o{RAW}", str(rar)], ["unrar", "x", str(rar), str(RAW)]):
+    for cmd in (
+        ["tar", "-xf", str(rar), "-C", str(RAW)],
+        ["7z", "x", f"-o{RAW}", str(rar)],
+        ["unrar", "x", str(rar), str(RAW)],
+    ):
         if shutil.which(cmd[0]) and subprocess.run(cmd).returncode == 0 and any(RAW.rglob("*.jpg")):
             return
     shutil.rmtree(RAW)
@@ -49,7 +59,7 @@ def make_split(seed: int = 0, frac=(0.7, 0.15, 0.15)) -> dict:
         files = sorted(str(p) for p in (RAW / cls).glob("*.jpg"))
         rng.shuffle(files)
         a, b = int(frac[0] * len(files)), int((frac[0] + frac[1]) * len(files))
-        for k, chunk in zip(out, (files[:a], files[a:b], files[b:])):
+        for k, chunk in zip(out, (files[:a], files[a:b], files[b:]), strict=False):
             out[k] += [[p, y] for p in chunk]
     (DATA / "split.json").write_text(json.dumps(out))
     return out

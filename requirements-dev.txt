@@ -1,5 +1,8 @@
 -r requirements.txt
 pytest==9.1.1
+ruff==0.17.6
+bandit==1.9.4
+pip-audit==2.10.1
 # only needed for training / evaluation / dataset download (src.data, src.train, src.evaluate)
 scikit-learn==1.9.1
 requests==2.34.2

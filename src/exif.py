@@ -1,4 +1,5 @@
 """EXIF GPS and timestamp extraction."""
+
 from datetime import datetime
 
 from PIL import Image
@@ -34,9 +35,14 @@ def make_exif(lat=None, lon=None, when=None) -> Image.Exif:
     """Build an Exif block (used by tests and the sample generator)."""
     ex = Image.Exif()
     if lat is not None:
-        ex.get_ifd(_GPS_IFD).update({
-            1: "N" if lat >= 0 else "S", 2: (abs(int(lat)), int(abs(lat) % 1 * 60), abs(lat) % 1 * 60 % 1 * 60),
-            3: "E" if lon >= 0 else "W", 4: (abs(int(lon)), int(abs(lon) % 1 * 60), abs(lon) % 1 * 60 % 1 * 60)})
+        ex.get_ifd(_GPS_IFD).update(
+            {
+                1: "N" if lat >= 0 else "S",
+                2: (abs(int(lat)), int(abs(lat) % 1 * 60), abs(lat) % 1 * 60 % 1 * 60),
+                3: "E" if lon >= 0 else "W",
+                4: (abs(int(lon)), int(abs(lon) % 1 * 60), abs(lon) % 1 * 60 % 1 * 60),
+            }
+        )
     if when:
         ex.get_ifd(_EXIF_IFD)[36867] = when
     return ex

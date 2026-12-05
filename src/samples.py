@@ -1,15 +1,19 @@
 """Bundled sample images (two real METU test-style crops cropped from assets/demo.png) and generators
 for the demo mosaic and the geotagged demo set. Coordinates in the demo set are INVENTED for the demo."""
+
 import io
 import zipfile
 
 from PIL import Image, ImageOps
 
 from .exif import make_exif
-from .model import ROOT
+from .paths import ROOT
 
 DIR = ROOT / "samples"
-SINGLES = {"Concrete crack (METU sample)": "concrete_crack.jpg", "Clean concrete (METU sample)": "concrete_clean.jpg"}
+SINGLES = {
+    "Concrete crack (METU sample)": "concrete_crack.jpg",
+    "Clean concrete (METU sample)": "concrete_clean.jpg",
+}
 
 
 def open_sample(name: str) -> Image.Image:
@@ -36,9 +40,14 @@ def mosaic(cols: int = 4, rows: int = 3) -> Image.Image:
 def geotagged_zip() -> bytes:
     """Six flipped samples with invented EXIF GPS/time (Pune-area coordinates, demo only)."""
     crack, clean = open_sample("Concrete crack (METU sample)"), open_sample("Clean concrete (METU sample)")
-    spec = [(crack, 18.5204, 73.8567), (clean, 18.5230, 73.8590), (crack.transpose(Image.FLIP_LEFT_RIGHT), 18.5251, 73.8521),
-            (clean.transpose(Image.FLIP_TOP_BOTTOM), 18.5190, 73.8610), (crack.transpose(Image.FLIP_TOP_BOTTOM), 18.5275, 73.8555),
-            (crack.transpose(Image.ROTATE_180), 18.5218, 73.8499)]
+    spec = [
+        (crack, 18.5204, 73.8567),
+        (clean, 18.5230, 73.8590),
+        (crack.transpose(Image.FLIP_LEFT_RIGHT), 18.5251, 73.8521),
+        (clean.transpose(Image.FLIP_TOP_BOTTOM), 18.5190, 73.8610),
+        (crack.transpose(Image.FLIP_TOP_BOTTOM), 18.5275, 73.8555),
+        (crack.transpose(Image.ROTATE_180), 18.5218, 73.8499),
+    ]
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
         for i, (im, la, lo) in enumerate(spec):
