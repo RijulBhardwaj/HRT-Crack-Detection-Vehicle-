@@ -1,5 +1,6 @@
 """Road Crack Inspector - Streamlit entry point (share.streamlit.io main file)."""
 
+import gc
 import io
 import time
 
@@ -9,6 +10,13 @@ from PIL import Image, ImageOps
 
 from src import about, report, roaddamage, samples, survey, track, workorder
 from src.severity import HIGH_AT, MEDIUM_AT, coverage, grid_extent, severity
+
+try:  # fewer glibc malloc arenas = less fragmentation across Streamlit/torch threads (M_ARENA_MAX = -8)
+    import ctypes
+
+    ctypes.CDLL("libc.so.6").mallopt(-8, 2)
+except (OSError, AttributeError):
+    pass
 
 st.set_page_config(page_title="Road Crack Inspector", page_icon="🛣️", layout="wide")
 
@@ -31,12 +39,15 @@ def get_road_session():
 
 @st.cache_resource
 def get_model():
+    import torch
+
     from src.model import load
 
+    torch.set_num_threads(2)
     return load()
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=1)
 def _inspect(files, threshold):
     from src.inspection import inspect_all
 
@@ -238,7 +249,7 @@ ROAD_SAMPLES = {
 }
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=1)
 def _survey_photos(files, conf):
     records, shots, dets = survey.survey_photos(files, get_road_session(), conf)
     return records, shots, [[(d.label, d.score, d.box) for d in ds] for ds in dets]
@@ -353,7 +364,7 @@ def page_road():
     _work_order_ui(records, "road", float(seg_len))
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=1)
 def _survey_video(video, suffix, track_name, track_bytes, every_s, conf, offset_s):
     tr = track.parse_track(track_name, track_bytes) if track_bytes else None
     records, shots, dets, dur = survey.survey_video(
@@ -524,4 +535,16 @@ PAGES = {
 st.sidebar.title("Road Crack Inspector")
 page = st.sidebar.radio("Mode", list(PAGES), key="page")
 st.sidebar.caption("Screening aid for road and facilities teams. Not a substitute for a site inspection.")
+# Free-tier memory (~1 GB): keep only the model family of the current page resident.
+if page.startswith("Road"):
+    get_model.clear()
+elif page.startswith("Concrete"):
+    get_road_session.clear()
+gc.collect()
+try:  # hand freed heap pages back to the OS (glibc only)
+    import ctypes
+
+    ctypes.CDLL("libc.so.6").malloc_trim(0)
+except (OSError, AttributeError):
+    pass
 PAGES[page]()
