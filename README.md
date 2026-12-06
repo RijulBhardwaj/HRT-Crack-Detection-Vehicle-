@@ -11,6 +11,8 @@ pinned: false
 
 # Road Crack Inspector
 
+**Live app:** [https://tenwvcfxab9tbqk2rdc6ch.streamlit.app/](https://tenwvcfxab9tbqk2rdc6ch.streamlit.app/)
+
 [![CI](https://github.com/RijulBhardwaj/hrt-crack-detection-vehicle-/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/hrt-crack-detection-vehicle-/actions/workflows/ci.yml)
 [![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/hrt-crack-detection-vehicle-&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
 
