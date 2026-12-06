@@ -18,7 +18,7 @@ try:  # fewer glibc malloc arenas = less fragmentation across Streamlit/torch th
 except (OSError, AttributeError):
     pass
 
-st.set_page_config(page_title="Road Crack Inspector", page_icon="🛣️", layout="wide")
+st.set_page_config(page_title="Road Crack Inspector", layout="wide")
 
 DOMAIN_NOTE = (
     "This **concrete-wall** classifier (227 px METU crops) is **not suitable for asphalt roads**: measured on 300 "
@@ -107,8 +107,7 @@ def page_single():
         use_container_width=True,
     )
     st.caption(
-        "The heatmap is normalised per image, so it highlights the most crack-like area even when no crack is present. "
-        "Read it together with the probability."
+        "The heatmap is normalised per image, so it highlights the most crack-like area even when no crack is present."
     )
 
 
@@ -167,7 +166,7 @@ def page_batch():
     else:
         st.map(geo, latitude="lat", longitude="lon", size=12)
     c1, c2 = st.columns(2)
-    c1.download_button("Download CSV", _csv(df), "crack_inspection.csv", "text/csv")
+    c1.download_button("Download CSV", _csv(df), "crack_inspection.csv", "text/csv", type="primary")
     c2.download_button(
         "Download printable report (HTML; print to PDF)",
         report.build_html(df, threshold=thr).encode(),
@@ -499,7 +498,7 @@ def page_about():
         + " (`results/train_log.json`)."
     )
     st.warning(
-        "**Read the numbers honestly.** The dataset (Concrete Crack Images for Classification, Ozgenel, Mendeley Data, CC BY 4.0) holds "
+        "The dataset (Concrete Crack Images for Classification, Ozgenel, Mendeley Data, CC BY 4.0) holds "
         "40,000 crops cut from only 458 photos of METU campus buildings, split randomly per crop, so neighbouring crops of one wall can sit "
         "in both train and test. The score is optimistic for new buildings, cameras and materials, and the asphalt measurement above shows it does not transfer to roads."
     )
