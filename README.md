@@ -13,8 +13,8 @@ pinned: false
 
 **Live app:** [https://tenwvcfxab9tbqk2rdc6ch.streamlit.app/](https://tenwvcfxab9tbqk2rdc6ch.streamlit.app/)
 
-[![CI](https://github.com/RijulBhardwaj/hrt-crack-detection-vehicle-/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/hrt-crack-detection-vehicle-/actions/workflows/ci.yml)
-[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/hrt-crack-detection-vehicle-&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
+[![CI](https://github.com/RijulBhardwaj/hrt-crack-detection-vehicle-/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RijulBhardwaj/hrt-crack-detection-vehicle-/actions/workflows/ci.yml)
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/hrt-crack-detection-vehicle-&branch=main&mainModule=streamlit_app.py)
 
 A Streamlit tool for city and county road-maintenance teams: upload road photos or a **dashcam video plus a GPX/CSV track**, get asphalt damage detected and classified (D00 longitudinal, D10 transverse, D20 alligator cracks, D40 potholes), a PCI-style condition index, and a **prioritised municipal work order** (GeoJSON for GIS + CSV). The original concrete-wall crack classifier is kept in separate "Concrete" modes. It is the vision module of the HRT crack-detection vehicle project.
 
@@ -133,9 +133,9 @@ The suite has 30 tests (unit tests plus `AppTest` smoke tests) in `tests/test_ap
 
 ## Deploy
 
-[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/hrt-crack-detection-vehicle-&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/hrt-crack-detection-vehicle-&branch=main&mainModule=streamlit_app.py)
 
-**Streamlit Community Cloud**: share.streamlit.io > New app > this repo, branch `ccr-89469e25-qxfhkm`, main file `streamlit_app.py`, Python 3.13, no secrets needed. `requirements.txt` is pinned and installs CPU torch plus onnxruntime/OpenCV. The repo carries a 60 MB ONNX file (weights/); a 200 MB upload limit is set in `.streamlit/config.toml`. Measured here (Linux, 4 cores) as peak RSS of the Streamlit process: about 330 MB after the two road pages (torch is imported lazily), and a worst-case peak of about 540 MB after touring every page (the app frees the other model family on each page, caps caches at one entry and limits glibc malloc arenas; it was about 920 MB before these changes). Road detection takes about 0.6-0.8 s per image on 4 cores. Not yet deployed or tested on share.streamlit.io.
+**Streamlit Community Cloud**: share.streamlit.io > New app > this repo, branch `main`, main file `streamlit_app.py`, Python 3.13, no secrets needed. `requirements.txt` is pinned and installs CPU torch plus onnxruntime/OpenCV. The repo carries a 60 MB ONNX file (weights/); a 200 MB upload limit is set in `.streamlit/config.toml`. Measured here (Linux, 4 cores) as peak RSS of the Streamlit process: about 330 MB after the two road pages (torch is imported lazily), and a worst-case peak of about 540 MB after touring every page (the app frees the other model family on each page, caps caches at one entry and limits glibc malloc arenas; it was about 920 MB before these changes). Road detection takes about 0.6-0.8 s per image on 4 cores. Not yet deployed or tested on share.streamlit.io.
 
 The YAML header at the top of this file is kept for Hugging Face Spaces (Streamlit SDK; Spaces may require a paid plan).
 
