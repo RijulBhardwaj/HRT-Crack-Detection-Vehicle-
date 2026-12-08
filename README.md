@@ -1,165 +1,173 @@
 ---
-title: HRT Crack Detection
+title: Road Crack Inspector
 emoji: 🔍
 colorFrom: blue
 colorTo: gray
-sdk: gradio
-sdk_version: 6.33.0
-app_file: app.py
+sdk: streamlit
+sdk_version: 1.68.0
+app_file: streamlit_app.py
 pinned: false
 ---
 
-<div align="center">
+# Road Crack Inspector
 
-<table>
-<tr>
-<td width="170" align="center"><img src="assets/mascot.svg" width="140" alt="Cartoon rover robot with a magnifying glass inspecting a cracked brick wall."></td>
-<td>
-<h1>HRT Crack Detection Vehicle</h1>
-<b>Upload a surface photo, get crack or no-crack plus a Grad-CAM heatmap.</b><br>
-<b>The vision module of an inspection-vehicle project.</b>
-</td>
-</tr>
-</table>
+**Live app:** [https://tenwvcfxab9tbqk2rdc6ch.streamlit.app/](https://tenwvcfxab9tbqk2rdc6ch.streamlit.app/)
 
-<p align="center">
-<a href="#quickstart"><img src="https://img.shields.io/badge/QUICK_START-RUN_IT-22C55E?style=for-the-badge&labelColor=0D1117" alt="QUICK START: RUN IT"></a>
-<a href="#results"><img src="https://img.shields.io/badge/TEST_ACCURACY-99.92%25-0E7490?style=for-the-badge&labelColor=0D1117" alt="TEST ACCURACY: 99.92%"></a>
-<img src="https://img.shields.io/badge/PYTHON-3.10%2B-3776AB?style=for-the-badge&labelColor=0D1117" alt="PYTHON: 3.10+">
-<a href="#dataset-credit"><img src="https://img.shields.io/badge/DATASET-CC_BY_4.0-F59E0B?style=for-the-badge&labelColor=0D1117" alt="DATASET: CC BY 4.0"></a>
-<img src="https://img.shields.io/badge/STACK-PYTORCH_%2B_GRADIO-EE4C2C?style=for-the-badge&labelColor=0D1117" alt="STACK: PYTORCH + GRADIO">
-</p>
-<p align="center">
-<img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=flat&logo=pytorch&logoColor=white" alt="PyTorch">
-<img src="https://img.shields.io/badge/MobileNetV3-0E7490?style=flat" alt="MobileNetV3">
-<img src="https://img.shields.io/badge/Grad--CAM-6D28D9?style=flat" alt="Grad-CAM">
-<img src="https://img.shields.io/badge/Gradio-F97316?style=flat&logo=gradio&logoColor=white" alt="Gradio">
-<img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=flat&logo=streamlit&logoColor=white" alt="Streamlit">
-<img src="https://img.shields.io/badge/pytest-0A9EDC?style=flat&logo=pytest&logoColor=white" alt="pytest">
-</p>
-<!-- LIVE_DEMO -->
+[![CI](https://github.com/RijulBhardwaj/hrt-crack-detection-vehicle-/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/hrt-crack-detection-vehicle-/actions/workflows/ci.yml)
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/hrt-crack-detection-vehicle-&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
 
-<img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&color=22C55E&background=0D1117&width=600&center=true&vCenter=true&lines=python+-m+src.evaluate;python+app.py" alt="Animated terminal line typing: python -m src.evaluate ; python app.py">
+A Streamlit tool for city and county road-maintenance teams: upload road photos or a **dashcam video plus a GPX/CSV track**, get asphalt damage detected and classified (D00 longitudinal, D10 transverse, D20 alligator cracks, D40 potholes), a PCI-style condition index, and a **prioritised municipal work order** (GeoJSON for GIS + CSV). The original concrete-wall crack classifier is kept in separate "Concrete" modes. It is the vision module of the HRT crack-detection vehicle project.
 
-<img src="assets/story.svg" width="100%" alt="Comic strip: a rover robot worries about hidden cracks, builds a MobileNetV3 classifier with Grad-CAM, and reaches 99.92% accuracy on 6,000 held-out test images.">
+> **Honest scope.** The road detector is a public RDD2022 model (RF-DETR Nano, Apache-2.0) that we re-measured on a 300-image sample, not on your roads or camera. The condition index is an uncalibrated heuristic, **not an ASTM D6433 PCI**. The older concrete classifier does **not** work on asphalt (measured below). A person must confirm every finding on site.
 
-[Features](#features) · [Architecture](#architecture) · [Results](#results) · [Quickstart](#quickstart) · [Roadmap](#roadmap)
+## Use cases
 
-<img src="assets/banner.svg" width="100%" alt="HRT Crack Detection Vehicle: crack / no-crack classifier with Grad-CAM, 99.92% test accuracy on 6,000 held-out images (single-source dataset)">
+- **Road-maintenance coordinators** with dashcam clips (or phone photos) and a GPS track, who today scroll through footage by hand: the app turns an hour of video into a ranked list of road segments (P1 urgent .. P4 monitor) with coordinates, which opens directly in QGIS/ArcGIS or a spreadsheet.
+- **Triage before a survey**: decide where to send the inspector first, at roughly the cost of a CPU instance and no per-km licence. It does not replace a certified PCI survey.
+- **Concrete wall inspection**: single photos, geotagged batches with a printable report, or a tiled scan of a large image.
 
-</div>
+Not tested with any real municipality.
 
-## 📰 News
+## Screenshots
 
-- **2026-12-03**: Illustrated README: mascot, comic strip and badge grid.
-- **2026-12-03**: Crack classification pipeline, Gradio demo and measured results merged (PR #1).
-- **2025-12-03**: Repository created; first files uploaded.
+<img src="docs/screenshots/road-damage.png" width="48%" alt="Road damage page">
+<img src="docs/screenshots/road-survey.png" width="48%" alt="Road survey page">
+<img src="docs/screenshots/concrete-single.png" width="48%" alt="Concrete single image page">
+<img src="docs/screenshots/about.png" width="48%" alt="About the models page">
 
-
-## Status
-
-| Part | State |
-|---|---|
-| Crack / no-crack image classifier (MobileNetV3-Small), training, evaluation, Grad-CAM, Gradio demo | **Built and measured** (results below) |
-| Infrared thermal Faster R-CNN detector (`HRT Crack Detection/`) | **Skeleton only**: the files exist but are empty placeholders. Roadmap. |
-| Vehicle, heating rod, infrared camera, on-board inference | **Roadmap**, no hardware work in this repo yet |
+Screenshots of the running app (Playwright, CPU, bundled samples).
 
 ## Features
 
-- Transfer learning from an ImageNet-pretrained MobileNetV3-Small (6 MB weights, committed), trained on CPU in about 18 minutes.
-- Stratified 70/15/15 train/val/test split with a fixed seed; the test split is only used by `src.evaluate`.
-- Grad-CAM heatmap showing where the model looks.
-- Gradio app (and a thin Streamlit wrapper for free hosting, see [Hosting](#hosting)).
-- Dataset download script with SHA-256 check. The dataset is not committed.
+| Mode | What it does |
+|---|---|
+| **Road damage (asphalt)** | Photos or a zip; boxes for D00/D10/D20/D40, PCI-style index per photo, P1-P4 priority, segment table, map, work-order downloads |
+| **Road survey (video + GPS)** | Samples a frame every 0.5-10 s from a dashcam video, places frames on a GPX/CSV track (timestamps or evenly spread), chains them into ~50 m segments, exports GeoJSON + CSV |
+| **Concrete: single image** | Crack probability, verdict at an adjustable threshold, Grad-CAM overlay, crack extent, severity |
+| **Concrete: batch inspection** | Many photos or one `.zip`; reads EXIF GPS/time; sortable table with thumbnails; `st.map` of geotagged cracks; CSV and printable HTML report (browser Print > Save as PDF) |
+| **Concrete: tiled scan** | Slides a window (113/227/454 px, 0-50% overlap) over a large image and marks the windows that contain cracks |
+| **About the models** | Metrics from `results/`, each labelled with what it was measured on |
 
-## Architecture
-
-```mermaid
-flowchart LR
-    A[Mendeley dataset\n40,000 images] -->|src.data| B[Stratified split\n28k / 6k / 6k]
-    B -->|src.train| C[MobileNetV3-Small\nfine-tuned on CPU]
-    C --> D[weights/*.pt]
-    D -->|src.evaluate| E[results/\nmetrics + confusion matrix]
-    D -->|src.predict| F[label + Grad-CAM]
-    D -->|app.py| G[Gradio demo]
-```
+Bundled samples (`samples/`): two real METU-style crops (cropped from `assets/demo.png`), a **synthetic** 4x3 mosaic stitched from flipped copies of them, and a 6-photo zip with **invented** GPS coordinates, for trying every mode offline.
 
 ## Results
 
-<img src="assets/demo.png" width="100%" alt="Gradio demo: a test-split crack image predicted as crack with a Grad-CAM heatmap on the crack, and a test-split non-crack image predicted as no crack">
+### Road damage detector
 
-*The Gradio app run locally on one crack and one non-crack image from the held-out test split.*
+Measured by `tools/eval_road_damage.py` on a **seeded random sample of 300 images** of the held-out split of the RDD2022 export `dronefreak/RDD2022` (CC BY-SA 4.0; six countries; 199 images with damage; 448 boxes). Output: `results/road_damage_metrics.json`.
 
-Held-out test split: **6,000 images** (3,000 per class), never used for training or model selection. Training used all 28,000 training images for 3 epochs (1,105 s on CPU); the checkpoint was chosen on the 6,000-image validation split.
+| | Before (concrete classifier on these 300 asphalt photos, image-level, p>=0.5) | After (RF-DETR detector, image-level, conf>=0.25) |
+|---|---|---|
+| Precision | 65.6% | 91.6% |
+| Recall | 95.0% | 93.5% |
+| Accuracy | 63.7% | 90.0% |
+| Clean roads wrongly flagged | 99 of 101 | 17 of 101 |
 
-| Metric (positive class = crack) | Value |
+Detector box-level AP@50 (IoU 0.5, VOC all-point) on the same 300 images: **mAP@50 62.1%**; D00 52.9, D10 46.3, D20 75.5, D40 73.7. The model card reports mAP@50 60.85% on the full split, so the sample agrees. One sample, no confidence intervals (expect +-5 points); the label "damage present" means any of the four classes (the export drops "other" classes). The model's own training split comes from the same export, so the numbers are in-distribution, not a field test. The 8 bundled sample photos were chosen where the detector works (demo, not a metric).
+
+### Concrete classifier
+
+Source: `results/metrics.json`, produced by `python -m src.evaluate` on the **held-out test split of 6,000 images** (3,000 per class) of the Ozgenel concrete dataset. Positive class = crack.
+
+| Metric | Value |
 |---|---|
 | Accuracy | 99.92% |
 | Precision | 99.93% |
 | Recall | 99.90% |
 | F1 | 99.92% |
 
-Confusion matrix (rows = true, columns = predicted):
+Confusion matrix (rows true, columns predicted): no crack 2998 / 2; crack 3 / 2997. Training: 28,000 train and 6,000 validation images, 3 epochs, validation accuracy 99.72 / 99.87 / 99.87% (`results/train_log.json`).
 
-| | pred no crack | pred crack |
-|---|---|---|
-| **true no crack** | 2998 | 2 |
-| **true crack** | 3 | 2997 |
+These numbers are optimistic: crops are split randomly, so neighbouring crops of one wall can fall in both train and test, and all images come from one campus. Nothing in this repo was measured on asphalt, other materials, other cameras or infrared images. The About page also shows the model's output on the two bundled samples (n=2, a sanity check, not an accuracy figure).
 
-Raw numbers: [`results/metrics.json`](results/metrics.json), [`results/train_log.json`](results/train_log.json), [`results/confusion_matrix.png`](results/confusion_matrix.png). Example heatmap: [`results/gradcam_example.png`](results/gradcam_example.png).
+## How it works
 
-**Read these numbers with care.** The 40,000 images are 227x227 crops cut from only 458 high-resolution photos of METU campus buildings, and the split is random per image, so neighbouring crops of the same wall can land in both train and test. The score is therefore optimistic for new buildings, cameras and materials. A split grouped by source photo is not possible with the public file names. This is concrete only; it has not been validated on steel, asphalt or infrared images.
-
-## Quickstart
-
-Commands below are the ones used to produce the results (Windows, Python 3.12, CPU).
-
-```bash
-python -m venv venv && source venv/Scripts/activate      # Linux/macOS: venv/bin/activate
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
-
-python -m src.data                 # download (230 MB), verify SHA-256, extract, split
-python -m src.train --epochs 3     # about 18 min on a 20-thread CPU
-python -m src.evaluate             # writes results/metrics.json + confusion_matrix.png
-python -m src.predict some.jpg --cam heat.png
-python -m pytest -q
-python app.py                      # http://127.0.0.1:7860
+```text
+streamlit_app.py  ->  src/ (logic)
+  road:      roaddamage -> pci -> survey (track, video) -> workorder
+  concrete:  model -> predict -> severity -> tiles / inspection -> report
+  shared:    exif, uploads, samples, about, paths
+  training:  data, train, evaluate
 ```
 
-Extraction of the `.rar` uses `tar` (bsdtar), then `7z` or `unrar` as fallbacks.
+### Road damage
 
-## Dataset credit
+- **Road detector** (`src/roaddamage.py`): `dronefreak/rdd2022-rfdetr-nano` (RF-DETR Nano, 30.5 M params, 384 px, Apache-2.0, pinned revision) exported to ONNX by `tools/export_road_damage.py`, weights stored as fp16 (60 MB, computed in fp32), run with onnxruntime on CPU. DETR-style output: no NMS.
+- **Condition index** (`src/pci.py`): 100 minus deduct points per class from the share of the photo covered by that class's boxes (D20 and D40 weigh most; 2nd and later deducts count 60%), bands as in ASTM D6433 (Good 86-100 .. Failed 0-10). Hand-set, uncalibrated; box area overstates thin cracks. Priority P1..P4 comes from the band; any pothole is at least P2.
+- **Video + GPS** (`src/video.py`, `src/track.py`, `src/survey.py`): OpenCV frame sampling; GPX/CSV parsing (defusedxml); linear interpolation by timestamp (clip assumed to start at the first track point, shiftable) or evenly along an untimestamped track.
+- **Work order** (`src/workorder.py`): geo-referenced frames chained in order into segments of ~N m; GeoJSON (segment lines + finding points) and CSV.
 
-Concrete Crack Images for Classification, Çağlar Fırat Özgenel, Mendeley Data, V2, 2019, [doi:10.17632/5y9wdsg2zt.2](https://doi.org/10.17632/5y9wdsg2zt.2), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Not redistributed here; `src/data.py` downloads it from Mendeley Data. Changes made: resized to 224x224 and split into train/val/test.
+### Concrete classifier
 
-Please also cite: Özgenel, Ç.F., Gönenç Sorguç, A., "Performance Comparison of Pretrained Convolutional Neural Networks on Crack Detection in Buildings", ISARC 2018, Berlin; and Zhang et al., "Road Crack Detection Using Deep Convolutional Neural Network", ICIP 2016.
+- Model: ImageNet-pretrained MobileNetV3-Small, last layer replaced by 2 classes (`src/model.py`). Input: RGB squashed to 224x224, ImageNet mean/std. 6.2 MB weights, CPU inference.
+- Grad-CAM on the last conv block (7x7, upsampled), normalised by its own maximum. It shows relative attention, so it highlights something even on clean surfaces; read it with the probability.
+- Severity (`src/severity.py`) is an **uncalibrated triage heuristic, not a measured metric**: `none` below the threshold; otherwise graded by crack extent = share of cells of a 3x3 grid (each scored by the model alone) flagged as crack: low < 25% (1-2 cells), medium 25-49% (3-4), high >= 50% (5+). Cut-points were hand-picked so the bundled crack sample (4 of 9 cells) is *medium*; not validated against any standard, and it says nothing about crack width or depth.
+- Tiled scan: each window is scored independently, which matches how the model was trained (crops of larger photos). A whole large photo squashed to 224 px loses fine cracks, so use the tiled mode for high-resolution images.
+
+Module layout: `streamlit_app.py` (UI) with logic in `src/` (`roaddamage`, `pci`, `track`, `video`, `survey`, `workorder`, `model`, `predict`, `severity`, `exif`, `tiles`, `inspection`, `report`, `about`, `samples`, `paths`, `uploads`; `data`, `train` and `evaluate` for training).
+
+## Limitations
+
+- The concrete classifier is for concrete walls only. The road detector was measured on RDD2022 images (dashcam/phone/drone from six countries); other cameras, night, rain and lane-marking-heavy scenes are untested, and it misses/over-boxes thin cracks (D00/D10 AP@50 about 46-53%).
+- Videos: frames capped at 200, `mp4v/H.264` support depends on the OpenCV build; GPS alignment is only as good as the clip/track clock offset. The bundled demo clip is 8 photos concatenated (not real driving) with an invented track.
+- Severity and map are heuristics/aids; EXIF GPS is only as accurate as the phone that wrote it, and many apps strip it.
+- Binary classification only: no crack type, width, length or location beyond the Grad-CAM region.
+- The dataset is not redistributed here. A grouped split by source photo is not possible with the public file names.
+
+## Quick start
+
+```bash
+git clone https://github.com/RijulBhardwaj/hrt-crack-detection-vehicle- && cd hrt-crack-detection-vehicle-
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+
+## Tests and CI
+
+```bash
+pip install -r requirements-dev.txt
+ruff check . && python -m pytest -q
+```
+
+The suite has 30 tests (unit tests plus `AppTest` smoke tests) in `tests/test_app.py`, `tests/test_model.py` and `tests/test_road.py`. CI (`.github/workflows/ci.yml`) runs on Python 3.13.
+
+## Deploy
+
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/hrt-crack-detection-vehicle-&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
+
+**Streamlit Community Cloud**: share.streamlit.io > New app > this repo, branch `ccr-89469e25-qxfhkm`, main file `streamlit_app.py`, Python 3.13, no secrets needed. `requirements.txt` is pinned and installs CPU torch plus onnxruntime/OpenCV. The repo carries a 60 MB ONNX file (weights/); a 200 MB upload limit is set in `.streamlit/config.toml`. Measured here (Linux, 4 cores) as peak RSS of the Streamlit process: about 330 MB after the two road pages (torch is imported lazily), and a worst-case peak of about 540 MB after touring every page (the app frees the other model family on each page, caps caches at one entry and limits glibc malloc arenas; it was about 920 MB before these changes). Road detection takes about 0.6-0.8 s per image on 4 cores. Not yet deployed or tested on share.streamlit.io.
+
+The YAML header at the top of this file is kept for Hugging Face Spaces (Streamlit SDK; Spaces may require a paid plan).
+
+Re-measure the road detector (downloads ~80 MB from huggingface.co): `python -m tools.eval_road_damage --n 300 --seed 0`. Re-export the ONNX: `python tools/export_road_damage.py` (needs `rfdetr`).
+
+Retrain/evaluate the concrete model (needs the 230 MB dataset): `python -m src.data && python -m src.train --epochs 3 && python -m src.evaluate`.
+
+## Project structure
+
+```text
+streamlit_app.py     Streamlit UI (road, concrete and About pages)
+src/                 Detector, condition index, GPS/video survey, work order, concrete classifier, training
+tools/               eval_road_damage.py, export_road_damage.py, make_road_samples.py
+weights/             crack_mobilenetv3s.pt, rdd2022_rfdetr_nano_fp16.onnx
+results/             metrics.json, road_damage_metrics.json, train_log.json, plots
+samples/             Bundled demo photos, zip, video and track
+tests/               pytest suite
+docs/                DECISIONS.md and screenshots/
+assets/              README art and demo image
+HRT Crack Detection/ Empty placeholder files for the infrared steel-crack idea
+```
 
 ## Roadmap
 
-The long-term idea (HRT) is a vehicle that finds hidden cracks in steel plates with infrared thermal imaging:
+The long-term HRT idea is a vehicle that finds hidden cracks in steel with infrared thermal imaging (heating rod + IR camera + detector after Yang et al., IEEE Access 7, 2019). The files in [`HRT Crack Detection/`](HRT%20Crack%20Detection/) are empty placeholders (plus a short `requirements.txt`); the paper's reported 95.54% accuracy is the paper's claim, not a result of this repo. Next: a road-surface dataset and grouped, cross-site evaluation.
 
-1. A rolling electric heating rod excites the steel surface from one direction.
-2. An infrared camera records the temperature distribution; cracks interrupt heat conduction and show as gradients.
-3. A detector classifies penetrating cracks, non-penetrating cracks and shallow scratches.
+## Credits
 
-Planned work, in order:
+**Road detector.** `dronefreak/rdd2022-rfdetr-nano` (Apache-2.0, DetectionBench) fine-tuned from RF-DETR Nano (Roboflow, Apache-2.0). Training/eval data: RDD2022, Arya et al., [arXiv:2209.08538](https://arxiv.org/abs/2209.08538), redistributed as `dronefreak/RDD2022` under CC BY-SA 4.0. The bundled `samples/road_*.jpg` and `road_demo.mp4` are RDD2022 test-split photos (Japan) under CC BY-SA 4.0: share-alike applies to them.
 
-- [ ] Infrared Faster R-CNN detector following Yang et al., *IEEE Access* 7, 182060-182077, 2019 (doi:10.1109/ACCESS.2019.2958264): VGG-16 backbone with FPN, 25 anchors (scales 2, 4, 6, 8, 10 x ratios 0.25, 0.5, 1, 2, 4), LabelImg-to-COCO tooling. The paper reports 95.54% detection accuracy and 92.41% mAP; **that is the paper's claim, not a result of this repo**. The empty placeholder files live in [`HRT Crack Detection/`](HRT%20Crack%20Detection/).
-- [ ] Collect or obtain a thermal dataset (none is included).
-- [ ] Grouped, cross-site evaluation of the classifier.
-- [ ] Hardware: heating rod, thermal camera, vehicle platform, on-board inference.
-
-## Hosting
-
-Not deployed anywhere yet. Options checked against the providers' own docs (2026-12-03):
-
-- **Hugging Face Spaces**: Gradio and Docker Spaces now require a paid plan to create ([Spaces overview](https://huggingface.co/docs/hub/spaces-overview)); only Static Spaces and up to 2 ZeroGPU Gradio Spaces are free. The YAML header at the top of this README is kept for anyone with a paid plan.
-- **Streamlit Community Cloud**: free, public or private GitHub repos ([docs](https://docs.streamlit.io/deploy/streamlit-community-cloud)). The [documented limits](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app) are about 2.7 GB memory and 2 CPU cores, and apps sleep after 12 hours without traffic. This app peaked at about 330 MB RSS (Windows, torch CPU, one prediction plus Grad-CAM, measured without Gradio), so it fits. Use `streamlit_app.py` as the main file. Not yet deployed or tested there.
-- **Render free web service**: 512 MB RAM, 0.1 CPU, spins down after 15 minutes idle ([docs](https://render.com/docs/free)). Torch plus the web framework is close to that RAM limit, so it is not recommended.
-
-Run the Streamlit version locally with `streamlit run streamlit_app.py`.
+**Concrete classifier.** Concrete Crack Images for Classification, Cagri Firat Ozgenel, Mendeley Data V2, 2019, [doi:10.17632/5y9wdsg2zt.2](https://doi.org/10.17632/5y9wdsg2zt.2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The bundled sample crops come from this dataset (resized). Please also cite Ozgenel and Sorguc, ISARC 2018, and Zhang et al., ICIP 2016.
 
 ## Licence
 
-No licence file has been chosen yet. The dataset is CC BY 4.0 (above).
+No licence file chosen yet. The dataset is CC BY 4.0.

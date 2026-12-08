@@ -1,0 +1,39 @@
+{
+  "source": "dronefreak/RDD2022 test split (random sample)",
+  "images": 300,
+  "seed": 0,
+  "images_with_damage": 199,
+  "boxes_per_class": {
+    "longitudinal_crack": 208,
+    "transverse_crack": 85,
+    "alligator_crack": 84,
+    "pothole": 71
+  },
+  "detector": {
+    "AP50_per_class": {
+      "longitudinal_crack": 0.529007597379931,
+      "transverse_crack": 0.46275243854298115,
+      "alligator_crack": 0.7552714456296411,
+      "pothole": 0.7369910972211381
+    },
+    "mAP50": 0.6210056446934228,
+    "image_level_conf0.25": {
+      "tp": 186,
+      "fp": 17,
+      "fn": 13,
+      "tn": 84,
+      "precision": 0.916256157635468,
+      "recall": 0.9346733668341709,
+      "accuracy": 0.9
+    }
+  },
+  "concrete_classifier_on_asphalt_image_level_p0.5": {
+    "tp": 189,
+    "fp": 99,
+    "fn": 10,
+    "tn": 2,
+    "precision": 0.65625,
+    "recall": 0.949748743718593,
+    "accuracy": 0.6366666666666667
+  }
+}

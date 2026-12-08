@@ -1,12 +1,22 @@
-"""MobileNetV3-Small binary classifier (0 = no crack, 1 = crack)."""
+"""MobileNetV3-Small binary classifier (0 = no crack, 1 = crack).
+
+Input contract (identical to training, see src/train.py): RGB, squashed to 224x224
+(no aspect preservation), ImageNet mean/std normalisation.
+"""
+
 import torch
 from torch import nn
 from torchvision import models, transforms
 
+from .paths import ROOT
+
 CLASSES = ["no crack", "crack"]
 SIZE = 224
 _MEAN, _STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
-eval_tf = transforms.Compose([transforms.Resize((SIZE, SIZE)), transforms.ToTensor(), transforms.Normalize(_MEAN, _STD)])
+eval_tf = transforms.Compose(
+    [transforms.Resize((SIZE, SIZE)), transforms.ToTensor(), transforms.Normalize(_MEAN, _STD)]
+)
+WEIGHTS = ROOT / "weights" / "crack_mobilenetv3s.pt"
 
 
 def build(pretrained: bool = False) -> nn.Module:
@@ -16,7 +26,8 @@ def build(pretrained: bool = False) -> nn.Module:
     return m
 
 
-def load(path: str = "weights/crack_mobilenetv3s.pt") -> nn.Module:
+def load(path=WEIGHTS) -> nn.Module:
+    """Load weights; the default path is resolved from the repo root, not the cwd."""
     m = build()
-    m.load_state_dict(torch.load(path, map_location="cpu"))
+    m.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
     return m.eval()
