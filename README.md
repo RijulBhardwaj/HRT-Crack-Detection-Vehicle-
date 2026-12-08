@@ -164,7 +164,7 @@ The long-term HRT idea is a vehicle that finds hidden cracks in steel with infra
 
 ## Credits
 
-**Road detector.** Road detector: `dronefreak/rdd2022-rfdetr-nano` (Apache-2.0, DetectionBench) fine-tuned from RF-DETR Nano (Roboflow, Apache-2.0). Training/eval data: RDD2022, Arya et al., [arXiv:2209.08538](https://arxiv.org/abs/2209.08538), redistributed as `dronefreak/RDD2022` under CC BY-SA 4.0. The bundled `samples/road_*.jpg` and `road_demo.mp4` are RDD2022 test-split photos (Japan) under CC BY-SA 4.0: share-alike applies to them.
+**Road detector.** `dronefreak/rdd2022-rfdetr-nano` (Apache-2.0, DetectionBench) fine-tuned from RF-DETR Nano (Roboflow, Apache-2.0). Training/eval data: RDD2022, Arya et al., [arXiv:2209.08538](https://arxiv.org/abs/2209.08538), redistributed as `dronefreak/RDD2022` under CC BY-SA 4.0. The bundled `samples/road_*.jpg` and `road_demo.mp4` are RDD2022 test-split photos (Japan) under CC BY-SA 4.0: share-alike applies to them.
 
 **Concrete classifier.** Concrete Crack Images for Classification, Cagri Firat Ozgenel, Mendeley Data V2, 2019, [doi:10.17632/5y9wdsg2zt.2](https://doi.org/10.17632/5y9wdsg2zt.2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The bundled sample crops come from this dataset (resized). Please also cite Ozgenel and Sorguc, ISARC 2018, and Zhang et al., ICIP 2016.
 
