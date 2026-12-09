@@ -1,0 +1,21 @@
+# managed-by: geo-sync (regenerated from data/profile.json; delete this line to take ownership of the file)
+cff-version: 1.2.0
+message: "If you use or reference this project, please cite it as below."
+type: software
+title: "Road Crack Inspector"
+authors:
+  - given-names: "Rijul"
+    family-names: "Bhardwaj"
+    website: "https://personal-website.rijul-ec21.workers.dev/"
+repository-code: "https://github.com/RijulBhardwaj/HRT-Crack-Detection-Vehicle-"
+url: "https://github.com/RijulBhardwaj/HRT-Crack-Detection-Vehicle-"
+abstract: "Road Crack Inspector: Streamlit app that detects asphalt damage in road photos or dashcam video (RF-DETR, RDD2022), scores road condition and builds a prioritised work order (GeoJSON/CSV)."
+keywords:
+  - "computer-vision"
+  - "crack-detection"
+  - "grad-cam"
+  - "gradio"
+  - "infrastructure-inspection"
+  - "pytorch"
+  - "streamlit"
+  - "transfer-learning"
